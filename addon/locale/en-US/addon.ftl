@@ -6,7 +6,7 @@ pref-test-success = Test successfully
 pref-test-failed = Test failed
 pref-test-failed-description = Please check your API token
 
-prefs-title = PT Document
+prefs-title = PT
 item-filed-status = Translation Status
 
 translateMode-all = Bilingual mode & Translation only
