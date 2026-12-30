@@ -39,4 +39,4 @@ pref-token-create =
     .value = 创建令牌
 pref-token-help =
     .tooltiptext = 令牌保存在 Zotero 密码管理器中。环境变量 PUTONGDOC_API_TOKEN 优先；输入新令牌可替换已保存的令牌。
-pref-extract-backend = PDF 解析引擎
+pref-extract-backend = 解析引擎
