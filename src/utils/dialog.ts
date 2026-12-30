@@ -1,3 +1,4 @@
+import type { DialogHelper } from 'zotero-plugin-toolkit';
 import { getString } from './locale';
 
 const HTML_NS = 'http://www.w3.org/1999/xhtml';
@@ -11,13 +12,71 @@ const DIALOG_CSS = `
 }
 `;
 
-/** Fixes for a window opened with `ztoolkit.Dialog`; call from `dialogData.loadCallback`. */
+/**
+ * Opens a `ztoolkit.Dialog` sized to its content and centered on the Zotero window. The dialog's
+ * `loadCallback` must call `fixDialogWindow`.
+ *
+ * ztoolkit's own `fitContent` shows the empty about:blank window at the default size, centers
+ * it at that size and calls `sizeToContent` 300ms later, so the dialog visibly jumps from small
+ * to large and grows down-right off center. Instead keep the window hidden until
+ * `fixDialogWindow` has fitted it.
+ */
+export function openDialog(dialog: DialogHelper, title: string) {
+  dialog.open(title, { centerscreen: true, resizable: true, fitContent: false });
+  setWindowVisible(dialog.window, false);
+}
+
+/** Fixes for a window opened with `openDialog`; call from `dialogData.loadCallback`. */
 export function fixDialogWindow(win: Window) {
-  const doc = win.document;
-  const style = doc.createElementNS(HTML_NS, 'style');
-  style.textContent = DIALOG_CSS;
-  (doc.head ?? doc.documentElement)!.append(style);
-  anchorSelectPopups(doc);
+  try {
+    const doc = win.document;
+    const style = doc.createElementNS(HTML_NS, 'style');
+    style.textContent = DIALOG_CSS;
+    (doc.head ?? doc.documentElement)!.append(style);
+    anchorSelectPopups(doc);
+    // ztoolkit has just appended the content and its stylesheets. Those are already cached by
+    // the main window, so they apply synchronously and the size is right now; refit when each
+    // one loads in case one wasn't.
+    fitAndCenter(win);
+    for (const link of Array.from(doc.querySelectorAll('link[rel="stylesheet"]')) as Element[]) {
+      link.addEventListener('load', () => fitAndCenter(win), { once: true });
+    }
+  } finally {
+    setWindowVisible(win, true);
+    win.focus();
+  }
+}
+
+function fitAndCenter(win: Window) {
+  if (win.closed) return;
+  win.sizeToContent();
+  centerOnOpener(win);
+}
+
+function setWindowVisible(win: Window, visible: boolean) {
+  try {
+    (win as any).docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).visibility = visible;
+  } catch (error) {
+    ztoolkit.log('Failed to set dialog visibility', error);
+  }
+}
+
+/** Centers over the Zotero window, like native dialogs, kept within that screen's work area. */
+function centerOnOpener(win: Window) {
+  const parent = Zotero.getMainWindow();
+  const screen = (parent ?? win).screen as Screen & { availLeft: number; availTop: number };
+  const centerX = parent
+    ? parent.screenX + parent.outerWidth / 2
+    : screen.availLeft + screen.availWidth / 2;
+  const centerY = parent
+    ? parent.screenY + parent.outerHeight / 2
+    : screen.availTop + screen.availHeight / 2;
+  const clamp = (value: number, min: number, size: number, avail: number) =>
+    Math.round(Math.max(min, Math.min(value, min + avail - size)));
+  win.moveTo(
+    clamp(centerX - win.outerWidth / 2, screen.availLeft, win.outerWidth, screen.availWidth),
+    clamp(centerY - win.outerHeight / 2, screen.availTop, win.outerHeight, screen.availHeight),
+  );
 }
 
 /**
@@ -143,5 +202,6 @@ export function showDialog({ title, message }: { title: string; message?: string
       },
     })
     .addButton(getString('confirm-yes'), 'confirm');
-  dialog.setDialogData({ loadCallback: () => fixDialogWindow(dialog.window) }).open(title);
+  dialog.setDialogData({ loadCallback: () => fixDialogWindow(dialog.window) });
+  openDialog(dialog, title);
 }

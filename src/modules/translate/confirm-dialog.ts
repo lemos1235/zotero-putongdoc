@@ -1,5 +1,5 @@
 import { extractBackends, translateModes } from '../../config';
-import { fixDialogWindow } from '../../utils/dialog';
+import { fixDialogWindow, openDialog } from '../../utils/dialog';
 import { getString } from '../../utils/locale';
 import { getPref, setPref } from '../../utils/prefs';
 import { getLanguageOptions, getLanguages } from '../language';
@@ -217,8 +217,8 @@ export async function showConfirmationDialog(articleInfo?: ConfirmationArticleIn
     )
     .addButton(getString('confirm-yes'), 'confirm')
     .addButton(getString('confirm-cancel'), 'cancel')
-    .setDialogData(dialogData)
-    .open(getString('confirm-title'));
+    .setDialogData(dialogData);
+  openDialog(dialogHelper, getString('confirm-title'));
 
   addon.data.dialog = dialogHelper;
   await dialogData.unloadLock.promise;
