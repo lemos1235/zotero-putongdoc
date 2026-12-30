@@ -70,7 +70,6 @@ column-error = Error Message
 
 task-uncomplete = Task not completed
 task-select-tip = Please select a task
-task-copy-success = Task ID Copied!
 task-cancel-success = Task canceled successfully
 task-cancel-tip = Only queued tasks can be canceled
 task-cancel-running = The task has started processing and cannot be canceled

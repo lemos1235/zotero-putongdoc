@@ -64,16 +64,8 @@ export async function showTaskManager() {
         };
       })
       .setProp('onActivate', () => {
-        const tasks = getSelectedTasks();
-        if (tasks.length > 0) {
-          const task = tasks[0];
-          if (task.pdfId) {
-            new ztoolkit.Clipboard().addText(task.pdfId, 'text/unicode').copy();
-            showDialog({
-              title: getString('task-copy-success'),
-            });
-          }
-        }
+        // Double-clicking a row opens its translated PDF, like the "View" button.
+        if (getSelectedTasks().length > 0) viewSelectedResult();
         return true;
       })
       .setProp(
@@ -82,7 +74,6 @@ export async function showTaskManager() {
       )
       .render();
     const refreshButton = win.document.querySelector('#refresh') as HTMLButtonElement;
-    const copyPdfIdButton = win.document.querySelector('#copy-pdf-id') as HTMLButtonElement;
     const copyDebugInfoButton = win.document.querySelector('#copy-debug-info') as HTMLButtonElement;
     const cancelButton = win.document.querySelector('#cancel') as HTMLButtonElement;
     const viewPdfButton = win.document.querySelector('#view-pdf') as HTMLButtonElement;
@@ -108,26 +99,7 @@ export async function showTaskManager() {
       saveTranslationData();
       refresh();
     });
-    viewPdfButton.addEventListener('click', (ev) => {
-      const tasks = getSelectedTasks();
-      if (tasks.length > 0) {
-        const task = tasks[0];
-        if (task.resultAttachmentId) {
-          const resultAttachment = Zotero.Items.get(task.resultAttachmentId);
-          if (resultAttachment) {
-            Zotero.Reader.open(resultAttachment.id);
-          }
-        } else {
-          showDialog({
-            title: getString('task-uncomplete'),
-          });
-        }
-      } else {
-        showDialog({
-          title: getString('task-select-tip'),
-        });
-      }
-    });
+    viewPdfButton.addEventListener('click', viewSelectedResult);
 
     retryButton.addEventListener('click', async (ev) => {
       const tasks = getSelectedTasks();
@@ -216,22 +188,6 @@ export async function showTaskManager() {
 
     refreshButton.addEventListener('click', (ev) => {
       refresh();
-    });
-    copyPdfIdButton.addEventListener('click', (ev) => {
-      const tasks = getSelectedTasks();
-      if (tasks.length > 0) {
-        const task = tasks[0];
-        if (task.pdfId) {
-          new ztoolkit.Clipboard().addText(task.pdfId, 'text/unicode').copy();
-          showDialog({
-            title: getString('task-copy-success'),
-          });
-        }
-      } else {
-        showDialog({
-          title: getString('task-select-tip'),
-        });
-      }
     });
     cancelButton.addEventListener('click', async (ev) => {
       const tasks = getSelectedTasks();
@@ -326,6 +282,21 @@ function getSelectedTasks() {
     datas.push(data);
   }
   return datas;
+}
+
+/** Open the selected task's translated PDF in the Zotero reader. */
+function viewSelectedResult() {
+  const task = getSelectedTasks()[0];
+  if (!task) {
+    showDialog({ title: getString('task-select-tip') });
+    return;
+  }
+  if (!task.resultAttachmentId) {
+    showDialog({ title: getString('task-uncomplete') });
+    return;
+  }
+  const resultAttachment = Zotero.Items.get(task.resultAttachmentId);
+  if (resultAttachment) Zotero.Reader.open(resultAttachment.id);
 }
 
 function cancelTask(task: TranslationTaskData) {

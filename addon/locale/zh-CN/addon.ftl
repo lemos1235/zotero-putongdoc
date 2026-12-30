@@ -71,7 +71,6 @@ column-resultAttachmentId = 结果附件 ID
 
 task-uncomplete = 任务未完成
 task-select-tip = 请选择一个任务
-task-copy-success = 复制任务 ID 成功！
 task-cancel-success = 取消任务成功
 task-cancel-tip = 只能取消排队中的任务
 task-cancel-running = 任务已开始处理，无法取消

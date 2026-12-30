@@ -142,3 +142,28 @@ test('task manager offers a copy/view diagnostic entry even without a server tas
     assert.match(strings, /copy-debug-info\s*=/);
   }
 });
+
+test('task manager has no copy-task-ID action; double-click opens the translated PDF', () => {
+  const xhtml = fs.readFileSync(
+    new URL('../addon/content/taskManager.xhtml', import.meta.url),
+    'utf8',
+  );
+  const manager = fs.readFileSync(
+    new URL('../src/modules/translate/task-manager.ts', import.meta.url),
+    'utf8',
+  );
+  assert.doesNotMatch(xhtml, /copy-pdf-id/);
+  assert.match(xhtml, /id="view-pdf"/);
+  assert.doesNotMatch(manager, /addText\(task\.pdfId/);
+  assert.match(manager, /'onActivate'[\s\S]*?viewSelectedResult\(\)/);
+  assert.match(manager, /viewPdfButton\.addEventListener\('click', viewSelectedResult\)/);
+  for (const locale of ['zh-CN', 'en-US']) {
+    for (const file of ['taskManager.ftl', 'addon.ftl']) {
+      const strings = fs.readFileSync(
+        new URL(`../addon/locale/${locale}/${file}`, import.meta.url),
+        'utf8',
+      );
+      assert.doesNotMatch(strings, /^(copy-pdf-id|task-copy-success) =/m);
+    }
+  }
+});
