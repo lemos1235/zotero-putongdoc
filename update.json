@@ -3,9 +3,9 @@
     "zotero-putongdoc@lemos1235": {
       "updates": [
         {
-          "version": "0.2.4",
-          "update_link": "https://github.com/lemos1235/zotero-putongdoc/releases/download/v0.2.4/zotero-putongdoc.xpi",
-          "update_hash": "sha512:3c6c07f046800a0b5fd2f9d7b30513e90f8a05e0fea1477cfb0c33b6a5348fd3f9ae33caf9b452cfb25514c3028617878bd52f1ba73a8f51314a8607650b5b3f",
+          "version": "0.2.5",
+          "update_link": "https://github.com/lemos1235/zotero-putongdoc/releases/download/v0.2.5/zotero-putongdoc.xpi",
+          "update_hash": "sha512:444c08b290322047196222ec2e2594a2852397acf0b673281ffcfdc9702eb17219415eb20b89cf399355e9ae02d170ecdd1c242b9c86e215fe7b454500b0b016",
           "applications": {
             "zotero": {
               "strict_min_version": "6.999",
