@@ -175,7 +175,7 @@ async function addTasksToQueueFromTasks(selectedTasks: TranslationTaskData[]) {
 
 // get translation tasks from selected items
 async function getTranslationTasks(): Promise<TranslationTaskData[]> {
-  const selectedItems = Zotero.getActiveZoteroPane().getSelectedItems();
+  const selectedItems = Zotero.getActiveZoteroPane()?.getSelectedItems() ?? [];
   const tasks: TranslationTaskData[] = [];
 
   for (const item of selectedItems) {
@@ -199,7 +199,8 @@ function getConfirmationArticleInfo(tasksToQueue: TranslationTaskData[]): Confir
       .map((task) => task.parentItemId || task.attachmentId)
       .filter((id): id is number => typeof id === 'number'),
   );
-  const parentItem = firstTask?.parentItemId ? Zotero.Items.get(firstTask.parentItemId) : undefined;
+  const parentItem =
+    (firstTask?.parentItemId && Zotero.Items.get(firstTask.parentItemId)) || undefined;
   const title = firstTask?.parentItemTitle || firstTask?.attachmentFilename;
   const metadataParts = [];
   if (parentItem?.firstCreator) {
@@ -230,10 +231,10 @@ async function processItemForTranslation(item: Zotero.Item): Promise<Translation
     // 只处理PDF附件
     for (const attachmentId of attachmentIds) {
       const attachment = Zotero.Items.get(attachmentId);
-      if (shouldSkipAttachment(attachment)) {
+      if (!attachment || shouldSkipAttachment(attachment)) {
         continue;
       }
-      if (attachment && attachment.isPDFAttachment()) {
+      if (attachment.isPDFAttachment()) {
         attachmentsToProcess.push(attachment);
       }
     }
@@ -362,7 +363,8 @@ async function processNextItem() {
   }
 
   // Get the parent item using parentItemId from taskData
-  const parentItem = taskData.parentItemId ? Zotero.Items.get(taskData.parentItemId) : undefined;
+  const parentItem =
+    (taskData.parentItemId && Zotero.Items.get(taskData.parentItemId)) || undefined;
 
   ztoolkit.log(
     `Processing task for attachment: ${taskData.attachmentFilename} (Parent: ${taskData.parentItemTitle}, ID: ${taskData.parentItemId})`,

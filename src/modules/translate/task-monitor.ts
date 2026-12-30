@@ -221,7 +221,7 @@ async function downloadAndProcessPdf({
     parentItemID: taskData.parentItemId || undefined,
     collections: taskData.parentItemId
       ? undefined
-      : Zotero.Items.get(taskData.attachmentId).getCollections(),
+      : (Zotero.Items.get(taskData.attachmentId) || undefined)?.getCollections(),
     libraryID: parentItem?.libraryID,
     title,
     contentType: 'application/pdf',

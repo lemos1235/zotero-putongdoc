@@ -116,7 +116,7 @@ export async function showTaskManager() {
       }
       // 已失败且已提交到服务端的任务走重试接口，而不是重新上传创建任务。
       if (task.status === 'failed' && task.pdfId) {
-        const parentItem = task.parentItemId ? Zotero.Items.get(task.parentItemId) : undefined;
+        const parentItem = (task.parentItemId && Zotero.Items.get(task.parentItemId)) || undefined;
         const latest =
           addon.data.task.translationTaskList.find(
             (item) => item.attachmentId === task.attachmentId,
