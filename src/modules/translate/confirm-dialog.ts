@@ -1,4 +1,5 @@
 import { extractBackends, translateModes } from '../../config';
+import { fixDialogWindow } from '../../utils/dialog';
 import { getString } from '../../utils/locale';
 import { getPref, setPref } from '../../utils/prefs';
 import { getLanguageOptions, getLanguages } from '../language';
@@ -24,6 +25,7 @@ export async function showConfirmationDialog(articleInfo?: ConfirmationArticleIn
     targetLanguage: languages.some((code) => code === preferred) ? preferred : languages[0],
     translateMode: getPref('translateMode'),
     extractBackend: getPref('extractBackend'),
+    loadCallback: () => fixDialogWindow(dialogHelper.window),
   };
   const real_extractBackends = extractBackends;
 
