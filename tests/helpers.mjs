@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -47,26 +48,50 @@ function loader(globals = {}, overrides = {}) {
   return load;
 }
 
-function networkFixture(responses = []) {
+/**
+ * `asyncLogins` mimics Zotero 11 (Gecko 153), where the synchronous login APIs throw and only
+ * the async replacements exist; otherwise the login manager has only the older sync APIs.
+ */
+function networkFixture(responses = [], { asyncLogins = false } = {}) {
   const calls = [];
   const logins = [];
   const prefs = {};
   let envToken = 'pt_test_only';
+  const find = (httpRealm) => logins.filter((login) => login.httpRealm === httpRealm);
+  const modify = (old, login) => {
+    logins[logins.indexOf(old)] = login;
+  };
+  const remove = (login) => {
+    logins.splice(logins.indexOf(login), 1);
+  };
+  const removed = () => {
+    throw new Error('LoginManager.findLogins() was removed. Use searchLoginsAsync() instead.');
+  };
   const Services = {
     env: { get: () => envToken },
     logins: {
       initializationPromise: Promise.resolve(),
-      findLogins: (_origin, _formActionOrigin, httpRealm) =>
-        logins.filter((login) => login.httpRealm === httpRealm),
       addLoginAsync: async (login) => {
         logins.push(login);
       },
-      modifyLogin: (_old, login) => {
-        logins[0] = login;
-      },
-      removeLogin: (login) => {
-        logins.splice(logins.indexOf(login), 1);
-      },
+      ...(asyncLogins
+        ? {
+            findLogins: removed,
+            modifyLogin: removed,
+            removeLogin: removed,
+            searchLoginsAsync: async ({ origin, httpRealm, ...rest }) => {
+              assert.equal(origin, 'https://putongdoc.com');
+              assert.deepEqual(rest, {});
+              return find(httpRealm);
+            },
+            modifyLoginAsync: async (old, login) => modify(old, login),
+            removeLoginAsync: async (login) => remove(login),
+          }
+        : {
+            findLogins: (_origin, _formActionOrigin, httpRealm) => find(httpRealm),
+            modifyLogin: modify,
+            removeLogin: remove,
+          }),
     },
   };
   class XHR {

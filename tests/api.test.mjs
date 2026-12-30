@@ -193,29 +193,33 @@ test('creation POST has no automatic retry on server or network failure', async 
   }
 });
 
-test('legacy preference migrates to password manager and environment takes precedence', async () => {
-  const f = networkFixture();
-  f.prefs.authkey = 'pt_legacy';
-  const creds = f.load('src/api/credentials.ts');
-  assert.equal(await creds.getApiToken(), 'pt_test_only');
-  assert.equal(f.logins[0].password, 'pt_legacy');
-  assert.equal(f.logins[0].formActionOrigin, null);
-  assert.equal(f.prefs.authkey, undefined);
-  f.setEnv('');
-  assert.equal(await creds.getApiToken(), 'pt_legacy');
-  await creds.saveApiToken('pt_replaced');
-  assert.equal(await creds.getApiToken(), 'pt_replaced');
-  await creds.saveApiToken('');
-  await assert.rejects(creds.getApiToken());
-});
+for (const asyncLogins of [false, true]) {
+  const api = asyncLogins ? 'async login API (Zotero 11+)' : 'sync login API (older Zotero)';
 
-test('pre-rename password realm is migrated to the new realm', async () => {
-  const f = networkFixture();
-  f.setEnv('');
-  f.logins.push({ httpRealm: 'PutongDoc API Token', password: 'pt_old_realm' });
-  const creds = f.load('src/api/credentials.ts');
-  assert.equal(await creds.getApiToken(), 'pt_old_realm');
-  assert.equal(f.logins.length, 1);
-  assert.equal(f.logins[0].httpRealm, 'PT_Document_API_Token');
-  assert.equal(f.logins[0].password, 'pt_old_realm');
-});
+  test(`${api}: legacy preference migrates to password manager and environment takes precedence`, async () => {
+    const f = networkFixture([], { asyncLogins });
+    f.prefs.authkey = 'pt_legacy';
+    const creds = f.load('src/api/credentials.ts');
+    assert.equal(await creds.getApiToken(), 'pt_test_only');
+    assert.equal(f.logins[0].password, 'pt_legacy');
+    assert.equal(f.logins[0].formActionOrigin, null);
+    assert.equal(f.prefs.authkey, undefined);
+    f.setEnv('');
+    assert.equal(await creds.getApiToken(), 'pt_legacy');
+    await creds.saveApiToken('pt_replaced');
+    assert.equal(await creds.getApiToken(), 'pt_replaced');
+    await creds.saveApiToken('');
+    await assert.rejects(creds.getApiToken());
+  });
+
+  test(`${api}: pre-rename password realm is migrated to the new realm`, async () => {
+    const f = networkFixture([], { asyncLogins });
+    f.setEnv('');
+    f.logins.push({ httpRealm: 'PutongDoc API Token', password: 'pt_old_realm' });
+    const creds = f.load('src/api/credentials.ts');
+    assert.equal(await creds.getApiToken(), 'pt_old_realm');
+    assert.equal(f.logins.length, 1);
+    assert.equal(f.logins[0].httpRealm, 'PT_Document_API_Token');
+    assert.equal(f.logins[0].password, 'pt_old_realm');
+  });
+}
