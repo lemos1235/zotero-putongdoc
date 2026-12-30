@@ -2,66 +2,46 @@
   <html:link rel="localization" href="__addonRef__-preferences.ftl" />
 </linkset>
 <vbox
-  style="padding: 8px 4px; max-width: 640px"
+  id="__addonRef__-prefpane"
+  class="main-section"
   onload="Zotero.__addonInstance__.hooks.onPrefsEvent('load', { window })">
-  <groupbox style="margin: 0 0 16px">
-    <label>
-      <html:h2 style="margin: 0 0 10px; font-size: 16px" data-l10n-id="pref-title"></html:h2>
-    </label>
-    <hbox align="center">
-      <html:label
-        for="zotero-prefpane-__addonRef__-authkey"
-        style="min-width: 72px"
-        data-l10n-id="pref-authkey"></html:label>
+  <!-- One grid shared by both sections (via subgrid) keeps labels and controls aligned. -->
+  <html:div class="__addonRef__-pref-grid">
+    <groupbox>
+      <label><html:h2 data-l10n-id="pref-title"></html:h2></label>
+      <label control="zotero-prefpane-__addonRef__-authkey" data-l10n-id="pref-authkey"></label>
       <html:input
         type="password"
         autocomplete="off"
         placeholder="pt_..."
-        style="width: 220px; min-width: 160px; flex: 1"
         id="zotero-prefpane-__addonRef__-authkey"></html:input>
-      <button
-        id="zotero-prefpane-__addonRef__-test-button"
-        style="width: 72px; min-width: 72px; margin-inline-start: 8px; margin-inline-end: 0"
-        data-l10n-id="pref-test-button"></button>
-      <button
-        id="putongdoc-token-remove"
-        style="width: 72px; min-width: 72px; margin-inline-start: 8px; margin-inline-end: 0"
-        data-l10n-id="pref-token-remove"></button>
-    </hbox>
-    <hbox align="center" style="margin-top: 6px; margin-inline-start: 85px">
-      <label
-        is="zotero-text-link"
-        class="zotero-text-link"
-        href="https://putongdoc.com/tokens"
-        data-l10n-id="pref-token-create"></label>
-      <description
-        id="putongdoc-token-feedback"
-        flex="1"
-        style="margin: 0 0 0 8px"
-        data-l10n-id="pref-token-help"></description>
-    </hbox>
-  </groupbox>
-  <groupbox style="margin: 0">
-    <label>
-      <html:h2
-        style="margin: 0 0 10px; font-size: 16px"
-        data-l10n-id="pref-translate-settings"></html:h2>
-    </label>
-    <hbox align="center" style="margin-bottom: 8px">
-      <label style="width: 160px; margin: 0" data-l10n-id="pref-target-language"></label>
+      <hbox class="__addonRef__-pref-actions" align="center">
+        <button
+          id="zotero-prefpane-__addonRef__-test-button"
+          data-l10n-id="pref-test-button"></button>
+        <button id="putongdoc-token-remove" data-l10n-id="pref-token-remove"></button>
+      </hbox>
+      <hbox class="__addonRef__-pref-hint" align="center">
+        <label
+          is="zotero-text-link"
+          class="zotero-text-link"
+          href="https://putongdoc.com/tokens"
+          data-l10n-id="pref-token-create"></label>
+        <description id="putongdoc-token-feedback" data-l10n-id="pref-token-help"></description>
+      </hbox>
+    </groupbox>
+    <groupbox>
+      <label><html:h2 data-l10n-id="pref-translate-settings"></html:h2></label>
+      <label control="__addonRef__-target-language" data-l10n-id="pref-target-language"></label>
       <box id="__addonRef__-target-language-placeholder"></box>
-    </hbox>
-    <hbox align="center" style="margin-bottom: 8px">
-      <label style="width: 160px; margin: 0" data-l10n-id="pref-translate-mode"></label>
+      <label control="__addonRef__-translate-mode" data-l10n-id="pref-translate-mode"></label>
       <box id="__addonRef__-translate-mode-placeholder"></box>
-    </hbox>
-    <hbox align="center" style="margin-bottom: 8px">
-      <label style="width: 160px; margin: 0" data-l10n-id="pref-extract-backend"></label>
+      <label control="__addonRef__-extract-backend" data-l10n-id="pref-extract-backend"></label>
       <box id="__addonRef__-extract-backend-placeholder"></box>
-    </hbox>
-    <checkbox native="true" preference="autoOpenPDF" data-l10n-id="pref-enable-autoOpenPDF" />
-  </groupbox>
-  <hbox align="center" style="margin-top: 16px">
+      <checkbox native="true" preference="autoOpenPDF" data-l10n-id="pref-enable-autoOpenPDF" />
+    </groupbox>
+  </html:div>
+  <hbox class="__addonRef__-pref-footer" align="center">
     <label
       data-l10n-id="pref-about-version"
       data-l10n-args='{"time": "__buildTime__","version":"__buildVersion__"}'></label>

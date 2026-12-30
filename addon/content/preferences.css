@@ -1,0 +1,82 @@
+/*
+ * Settings pane layout. Loaded into the whole Settings window, so every rule is scoped to
+ * this pane. Typography, headings and colors are left to Zotero's own preferences styles.
+ */
+
+#__addonRef__-prefpane {
+  max-width: 640px;
+}
+
+/* label | control | actions — shared by both sections so their columns line up. */
+.__addonRef__-pref-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: 8px;
+}
+
+.__addonRef__-pref-grid > groupbox {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 8px;
+  align-items: center;
+}
+
+/* Section heading */
+.__addonRef__-pref-grid > groupbox > label:first-child {
+  grid-column: 1 / -1;
+}
+
+/* Field labels, right-aligned like Zotero's own form grids. */
+.__addonRef__-pref-grid > groupbox > label:not(:first-child) {
+  grid-column: 1;
+  justify-self: end;
+  margin: 0;
+}
+
+.__addonRef__-pref-grid > groupbox > :is(input, menulist) {
+  grid-column: 2;
+  justify-self: stretch;
+  min-width: 0;
+  margin: 0;
+}
+
+.__addonRef__-pref-actions {
+  grid-column: 3;
+  gap: 8px;
+}
+
+.__addonRef__-pref-actions > button {
+  min-width: 72px;
+  margin: 0;
+}
+
+.__addonRef__-pref-grid > groupbox > :is(.__addonRef__-pref-hint, checkbox) {
+  grid-column: 2 / -1;
+  justify-self: start;
+  margin-inline: 0;
+}
+
+.__addonRef__-pref-hint {
+  gap: 12px;
+}
+
+#putongdoc-token-feedback {
+  margin: 0;
+  color: var(--fill-secondary);
+}
+
+#putongdoc-token-feedback:empty {
+  display: none;
+}
+
+.__addonRef__-pref-footer {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: var(--material-panedivider);
+  color: var(--fill-secondary);
+}
+
+.__addonRef__-pref-footer > label {
+  margin: 0;
+}

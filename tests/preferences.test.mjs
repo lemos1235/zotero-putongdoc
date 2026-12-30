@@ -276,10 +276,15 @@ test('token buttons have matching widths, spacing and XUL label localization', (
     /<button\s+id="zotero-prefpane-__addonRef__-test-button"[^>]*>/,
   )[0];
   const removeButton = xhtml.match(/<button\s+id="putongdoc-token-remove"[^>]*>/)[0];
+  // Both buttons share one actions container; width and spacing come from the pane stylesheet.
+  const actions = xhtml.match(/<hbox class="__addonRef__-pref-actions"[\s\S]*?<\/hbox>/)[0];
   for (const button of [testButton, removeButton]) {
-    assert.match(button, /width: 72px/);
-    assert.match(button, /margin-inline-start: 8px/);
+    assert.ok(actions.includes(button));
+    assert.doesNotMatch(button, /style=/);
   }
+  const css = fs.readFileSync(new URL('../addon/content/preferences.css', import.meta.url), 'utf8');
+  assert.match(css, /\.__addonRef__-pref-actions \{[^}]*gap: 8px/);
+  assert.match(css, /\.__addonRef__-pref-actions > button \{[^}]*min-width: 72px/);
   for (const locale of ['zh-CN', 'en-US']) {
     const ftl = fs.readFileSync(
       new URL(`../addon/locale/${locale}/preferences.ftl`, import.meta.url),
@@ -325,7 +330,20 @@ test('settings use two compact sections, text links and tooltip-only advanced he
     assert.ok(translationSection.includes(`id="__addonRef__-${id}-placeholder"`));
   }
   assert.match(translationSection, /preference="autoOpenPDF"/);
-  assert.equal((translationSection.match(/width: 160px/g) || []).length, 3);
+  // Labels and controls align through the shared grid rather than fixed label widths.
+  assert.doesNotMatch(xhtml, /style="/);
+  assert.equal((xhtml.match(/class="__addonRef__-pref-grid"/g) || []).length, 1);
+  for (const id of ['target-language', 'translate-mode', 'extract-backend']) {
+    assert.ok(translationSection.includes(`control="__addonRef__-${id}"`));
+  }
+  const prefsWindow = fs.readFileSync(
+    new URL('../src/modules/preference-window.ts', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    prefsWindow,
+    /stylesheets: \[`chrome:\/\/\$\{addon\.data\.config\.addonRef\}\/content\/preferences\.css`\]/,
+  );
   for (const locale of ['zh-CN', 'en-US']) {
     const ftl = fs.readFileSync(
       new URL(`../addon/locale/${locale}/preferences.ftl`, import.meta.url),

@@ -11,6 +11,7 @@ export function registerPrefs() {
     src: rootURI + 'content/preferences.xhtml',
     label: getString('prefs-title'),
     image: `chrome://${addon.data.config.addonRef}/content/icons/icon.svg`,
+    stylesheets: [`chrome://${addon.data.config.addonRef}/content/preferences.css`],
   });
 }
 
@@ -44,7 +45,6 @@ function replaceMenu(
         label: selected?.label || '',
         native: 'true',
       },
-      styles: { width: '250px', minWidth: '220px', maxWidth: '300px' },
       children: [
         {
           tag: 'menupopup',
