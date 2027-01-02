@@ -4,8 +4,8 @@ import { formatErrorDiagnostic, retryDelay } from '../../api/request';
 import { getPref } from '../../utils/prefs';
 import { updateTaskInList } from './task-manager';
 import { getString } from '../../utils/locale';
+import { getResultTag } from '../../utils/const';
 
-const ATTR_TAG = 'PT_Document_translated';
 const MAX_WAIT = 30 * 60 * 1000;
 
 /**
@@ -227,7 +227,7 @@ async function downloadAndProcessPdf({
     contentType: 'application/pdf',
   });
 
-  attachment.setTags([ATTR_TAG]);
+  attachment.setTags([getResultTag(Zotero.locale)]);
 
   ztoolkit.log(
     `Attachment created (ID: ${attachment.id}) for ${taskData.attachmentFilename} (${mode})`,

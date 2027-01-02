@@ -10,10 +10,7 @@ import { getString } from '../../utils/locale';
 import { showDialog } from '../../utils/dialog';
 import { Language } from '../language/types';
 import { getSubmissionFailure } from './task-diagnostics';
-
-const ATTR_TAG = 'PT_Document_translated';
-// Recognize attachments created before the rename so they are still skipped.
-const LEGACY_ATTR_TAGS = ['PutongDoc_translated'];
+import { RESULT_TAGS } from '../../utils/const';
 
 /**
  * Check if attachment is already in the translation task list
@@ -270,9 +267,7 @@ async function processItemForTranslation(item: Zotero.Item): Promise<Translation
 
 // 检查附件是否应该跳过
 export function shouldSkipAttachment(attachment: Zotero.Item): boolean {
-  const hasTranslatedTag = attachment
-    .getTags()
-    .some((tagItem) => tagItem.tag === ATTR_TAG || LEGACY_ATTR_TAGS.includes(tagItem.tag));
+  const hasTranslatedTag = attachment.getTags().some(({ tag }) => RESULT_TAGS.includes(tag));
   const hasNameSuffix =
     attachment.attachmentFilename?.endsWith('_dual.pdf') ||
     attachment.attachmentFilename?.endsWith('_translation.pdf');

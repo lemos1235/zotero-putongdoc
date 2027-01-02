@@ -43,7 +43,13 @@ function fixture(interfaceLanguage = 'zh-CN') {
     Items: { get: () => ({ isAttachment: () => true, getCollections: () => [] }) },
     Attachments: {
       importFromFile: async (options) => {
-        const item = { id: 100 + imports.length, setTags() {}, async saveTx() {} };
+        const item = {
+          id: 100 + imports.length,
+          setTags(tags) {
+            item.tags = tags;
+          },
+          async saveTx() {},
+        };
         imports.push({ options, item });
         return item;
       },
@@ -259,6 +265,46 @@ test('result attachments use the task title, falling back to the filename', asyn
       assert.equal(f.imports[0].options.file, '/tmp/paper_zh-CN_dual.pdf');
       assert.equal(f.imports[1].options.file, '/tmp/paper_zh-CN_translation.pdf');
     }
+  }
+});
+
+test('result attachments are tagged in the interface language and any known tag is skipped', async () => {
+  for (const [locale, tag] of [
+    ['zh-CN', 'PT 译文'],
+    ['zh-TW', 'PT 译文'],
+    ['en-US', 'PT Translation'],
+    ['de', 'PT Translation'],
+  ]) {
+    const f = fixture(locale);
+    f.taskData.translateMode = 'all';
+    f.api.getTranslateStatus = async () =>
+      remote('completed', 100, { compare: '/compare', translated: '/translated' });
+    f.api.downloadPdf = async () => new Uint8Array([37, 80, 68, 70]).buffer;
+    const monitor = f.load('src/modules/translate/task-monitor.ts').TranslationTaskMonitor;
+    const entry = f.monitorEntry();
+    monitor.activeTasks.set('task-id', entry);
+    await monitor.checkTaskProgress('task-id', entry);
+    assert.deepEqual(
+      f.imports.map(({ item }) => [...item.tags]),
+      [[tag], [tag]],
+    );
+  }
+
+  // Switching the interface language must not make earlier results translatable again.
+  const { shouldSkipAttachment } = fixture('en-US').load('src/modules/translate/task.ts');
+  const skipped = (tag) =>
+    shouldSkipAttachment({ attachmentFilename: 'paper.pdf', getTags: () => [{ tag }] });
+  for (const tag of [
+    'PT 译文',
+    'PT Translation',
+    'PT_Document_translated',
+    'PutongDoc_translated',
+  ]) {
+    assert.equal(skipped(tag), true, tag);
+  }
+  // Only exact names match, so the user's own similar tags never hide a PDF.
+  for (const tag of ['PT', 'PT 笔记', 'pt translation', 'unrelated']) {
+    assert.equal(skipped(tag), false, tag);
   }
 });
 
