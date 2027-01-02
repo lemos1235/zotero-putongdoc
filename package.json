@@ -54,7 +54,7 @@
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0",
-    "zotero-plugin-scaffold": "^0.9.4",
+    "zotero-plugin-scaffold": "^1.0.0-beta.5",
     "zotero-types": "4.1.3"
   }
 }
